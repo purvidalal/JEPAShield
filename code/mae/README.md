@@ -1,0 +1,46 @@
+# MAE (ViT-Tiny) for JEPA-Shield
+
+MAE encoder training and evaluation for the JEPA-Shield transfer experiments. One script handles every dataset (clean, random noise, all poisons and the JPEG cleanup sets), and the dataset is chosen with `--train_npz`.
+
+## Files
+
+- **train_mae.py** Trains MAE on a CIFAR-10 `.npz` file, then evaluates the frozen encoder with the shared `evaluate.py` (linear probe, k-NN, RankMe). Writes `encoder.pt`, `results.json` and `log.csv` to `--out_dir`.
+- **run_all.sh** Reproduces the 16 main MAE runs (clean, random, SimCLR/MAE/I-JEPA poisons with seeds 0-2, supervised EM poison with seed 0) and uploads each run to `gs://jepashield-data/runs/mae/`.
+- **run_cleanup.sh** Reproduces the JPEG cleanup pair (poison_mae + JPEG-10 and clean + JPEG-10, seed 0).
+- **make_summary.py** Builds `mae_runs/runs_summary.csv` from the run folders and prints the MAE results tables.
+- **measure_memory.py** Measures peak GPU memory at the exact training settings.
+
+## Setup
+
+Requires PyTorch (we used 2.9.1 with CUDA 12.9), torchvision and numpy. Place `train_mae.py` and the shared `evaluate.py` in the same folder, with the datasets in `data/`:
+
+    data/cifar10_clean.npz   data/cifar10_test.npz   data/cifar10_<condition>.npz
+
+Datasets are not stored in this repository. They are in the team bucket: `gs://jepashield-data/datasets/` (main sets) and `gs://jepashield-data/datasets/cleanup/` (JPEG sets). Trained encoders, logs and results are in `gs://jepashield-data/runs/mae/`.
+
+## Reproducing the report
+
+| Report item | Command | Needs a GPU? |
+|---|---|---|
+| Tables 5.4-5.6 (MAE grid and EM baseline) | `bash run_all.sh` | Yes, about 16 L4-hours |
+| Table 5.8 (JPEG cleanup) | `bash run_cleanup.sh` | Yes, about 2 L4-hours |
+| Tables from existing runs | `mkdir -p mae_runs && gcloud storage cp -r "gs://jepashield-data/runs/mae/*" mae_runs/` then `python3 make_summary.py` | No |
+| Section 7.1 (peak memory) | `python3 measure_memory.py` | Yes, a few minutes |
+
+Single run example:
+
+    python3 train_mae.py --train_npz data/cifar10_poison_mae.npz --seed 0 \
+      --epochs 350 --warmup 10 --max_minutes 61 --ckpt_minutes 3 \
+      --out_dir runs/mae/poison_mae_s0
+
+## Settings used for all runs
+
+- **Model** ViT-Tiny encoder (patch 4, 192-dim, 12 layers, 3 heads, ~5.4M params), mean-pooled features, 75% random masking, small decoder (128-dim, 4 layers, 4 heads), per-patch normalized pixel loss on masked patches.
+- **Training** AdamW (lr 5e-4, betas 0.9/0.95, weight decay 0.05), batch 256, 10 warmup epochs then cosine decay to 1e-6 over a 350-epoch schedule, bf16 on an NVIDIA L4.
+- **Budget** Each run is capped at 61 L4 GPU-minutes to match the other methods, so runs completed 321-350 epochs. The actual count is in each `log.csv` (and in `results.json` as `epochs_completed` for later runs).
+- **Evaluation** The linear probe is always trained on clean CIFAR-10 train features and scored on the clean test set, so drops measure the effect of the training data only.
+- **Spot VMs** Checkpoints are saved every few minutes and runs resume automatically after a preemption, so `train_gpu_minutes` counts total training time across interruptions. Resumed runs are not bit-for-bit reproducible, since the data-loader random state is not saved.
+
+## Loading an encoder
+
+`encoder.pt` holds the `ViTTinyEncoder` weights from `train_mae.py` (not a timm model), along with `method`, `dataset`, `seed`, `epochs`, `epochs_completed` and `config`. Build the encoder with the class from `train_mae.py` and load `checkpoint['encoder']`. Inputs are `[B, 3, 32, 32]` in `[0, 1]`, since normalization happens inside the model.

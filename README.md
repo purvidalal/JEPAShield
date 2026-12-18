@@ -6,6 +6,4 @@ Unlearnable examples add invisible noise to images so models can't learn from th
 
 **Stack:** PyTorch · ViT-Tiny · CIFAR-10 · Google Cloud (NVIDIA L4)
 
-**Status:** in progress (COMS 4995 Foundation Model Engineering, Columbia University, Fall 2026)
-
 **Team:** Aditya Kumar Singh · Aniket Gupta · Rakshita Gopal Danee · Purvi Dalal · Tamizhini Venkatesan Kamala

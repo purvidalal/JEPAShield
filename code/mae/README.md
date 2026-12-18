@@ -4,7 +4,7 @@ MAE encoder training and evaluation for the JEPA-Shield transfer experiments. On
 
 ## Files
 
-- **train_mae.py** Trains MAE on a CIFAR-10 `.npz` file, then evaluates the frozen encoder with the shared `evaluate.py` (linear probe, k-NN, RankMe). Writes `encoder.pt`, `results.json` and `log.csv` to `--out_dir`.
+- **train_mae.py** Trains MAE on a CIFAR-10 `.npz` file, then evaluates the frozen encoder with the shared team evaluator (linear probe, k-NN, RankMe). Writes `encoder.pt`, `results.json` and `log.csv` to `--out_dir`.
 - **run_all.sh** Reproduces the 16 main MAE runs (clean, random, SimCLR/MAE/I-JEPA poisons with seeds 0-2, supervised EM poison with seed 0) and uploads each run to `gs://jepashield-data/runs/mae/`.
 - **run_cleanup.sh** Reproduces the JPEG cleanup pair (poison_mae + JPEG-10 and clean + JPEG-10, seed 0).
 - **make_summary.py** Builds `mae_runs/runs_summary.csv` from the run folders and prints the MAE results tables.
@@ -12,11 +12,15 @@ MAE encoder training and evaluation for the JEPA-Shield transfer experiments. On
 
 ## Setup
 
-Requires PyTorch (we used 2.9.1 with CUDA 12.9), torchvision and numpy. Place `train_mae.py` and the shared `evaluate.py` in the same folder, with the datasets in `data/`:
+Requires PyTorch (we used 2.9.1 with CUDA 12.9), torchvision and numpy. `train_mae.py` imports the shared team evaluator as `evaluate.py`. In this repo it lives at `code/eval/team_evaluate.py`, so copy it next to the training script first:
+
+    cp ../eval/team_evaluate.py evaluate.py
+
+Put the datasets in `data/`:
 
     data/cifar10_clean.npz   data/cifar10_test.npz   data/cifar10_<condition>.npz
 
-Datasets are not stored in this repository. They are in the team bucket: `gs://jepashield-data/datasets/` (main sets) and `gs://jepashield-data/datasets/cleanup/` (JPEG sets). Trained encoders, logs and results are in `gs://jepashield-data/runs/mae/`.
+Datasets are not stored in this repository. They are in the team bucket, which is publicly readable: `gs://jepashield-data/datasets/` (main sets) and `gs://jepashield-data/datasets/cleanup/` (JPEG sets). Trained encoders, logs and results are in `gs://jepashield-data/runs/mae/`. Files can be downloaded with `gcloud storage cp` or in a browser, for example https://storage.googleapis.com/jepashield-data/runs/mae/poison_mae_s0/results.json
 
 ## Reproducing the report
 
@@ -43,4 +47,4 @@ Single run example:
 
 ## Loading an encoder
 
-`encoder.pt` holds the `ViTTinyEncoder` weights from `train_mae.py` (not a timm model), along with `method`, `dataset`, `seed`, `epochs`, `epochs_completed` and `config`. Build the encoder with the class from `train_mae.py` and load `checkpoint['encoder']`. Inputs are `[B, 3, 32, 32]` in `[0, 1]`, since normalization happens inside the model.
+`encoder.pt` holds the `ViTTinyEncoder` weights from `train_mae.py` (not a timm model), along with `method`, `dataset`, `seed`, `epochs`, `epochs_completed` and `config`. Build the encoder with the class from `train_mae.py` and load `checkpoint['encoder']`. A standalone copy of the class is in `code/eval/mae_encoder_def.py`. Inputs are `[B, 3, 32, 32]` in `[0, 1]`, since normalization happens inside the model.

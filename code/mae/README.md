@@ -37,6 +37,31 @@ Single run example:
       --epochs 350 --warmup 10 --max_minutes 61 --ckpt_minutes 3 \
       --out_dir runs/mae/poison_mae_s0
 
+## Running on Google Cloud
+
+All MAE runs used a spot g2-standard-4 VM (one NVIDIA L4) with Google's Deep Learning VM image, which already has PyTorch and CUDA:
+
+    gcloud compute instances create jepa-mae --project=<your-project> --zone=us-west1-a \
+      --machine-type=g2-standard-4 --provisioning-model=SPOT --instance-termination-action=STOP \
+      --maintenance-policy=TERMINATE --image-family=pytorch-2-9-cu129-ubuntu-2204-nvidia-580 \
+      --image-project=deeplearning-platform-release --boot-disk-size=100GB --scopes=cloud-platform
+
+Our organization did not allow external IPs, so we also added `--no-address`, enabled Private Google Access on the subnet, allowed SSH from 35.235.240.0/20 and connected with `gcloud compute ssh jepa-mae --zone=us-west1-a --tunnel-through-iap`. L4 GPUs are often out of stock in a zone, so retrying in another US zone is normal.
+
+On the VM:
+
+    git clone https://github.com/purvidalal/JEPAShield.git && cd JEPAShield/code/mae
+    cp ../eval/team_evaluate.py evaluate.py
+    mkdir -p data && gcloud storage cp gs://jepashield-data/datasets/cifar10_*.npz data/
+    nohup bash run_all.sh > run_all.log 2>&1 &
+
+For the cleanup pair, also copy the JPEG sets and run the cleanup script:
+
+    gcloud storage cp gs://jepashield-data/datasets/cleanup/cifar10_poison_mae_jpeg10.npz gs://jepashield-data/datasets/cleanup/cifar10_clean_jpeg10.npz data/
+    nohup bash run_cleanup.sh > run_cleanup.log 2>&1 &
+
+The scripts skip finished runs and resume from checkpoints, so after a spot preemption just start the VM and run the same command again. The upload line at the end of each job writes to the team bucket and needs write access. Without it, results still stay in `runs/mae/` on the VM, so remove that line or point it to your own bucket. Stop or delete the VM when the runs finish, since a stopped VM still bills for its disk.
+
 ## Settings used for all runs
 
 - **Model** ViT-Tiny encoder (patch 4, 192-dim, 12 layers, 3 heads, ~5.4M params), mean-pooled features, 75% random masking, small decoder (128-dim, 4 layers, 4 heads), per-patch normalized pixel loss on masked patches.

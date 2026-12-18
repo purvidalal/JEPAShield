@@ -1,0 +1,55 @@
+method,train_set,seed,linear_probe,knn,rankme,epochs_completed,train_gpu_minutes,gpu,source_probe,scored_by,checkpoint
+ijepa,clean,0,78.07,74.01,131.9,479,62.3,NVIDIA L4,78.07,teammate,runs/ijepa/clean_s0/encoder.pt
+ijepa,clean,1,76.61,73.17,136.8,479,60.9,NVIDIA L4,76.61,teammate,runs/ijepa/clean_s1/encoder.pt
+ijepa,clean,2,75.36,71.77,137.6,479,61.0,NVIDIA L4,75.36,teammate,runs/ijepa/clean_s2/encoder.pt
+ijepa,poison_em,0,67.54,62.01,131.7,479,61.7,NVIDIA L4,67.54,teammate,runs/ijepa/poison_em_s0/encoder.pt
+ijepa,poison_ijepa,0,64.05,59.44,128.7,479,60.5,NVIDIA L4,64.05,teammate,runs/ijepa/poison_ijepa_s0/encoder.pt
+ijepa,poison_ijepa,1,63.68,58.67,124.2,479,60.4,NVIDIA L4,63.68,teammate,runs/ijepa/poison_ijepa_s1/encoder.pt
+ijepa,poison_ijepa,2,62.84,58.76,126.8,479,60.5,NVIDIA L4,62.84,teammate,runs/ijepa/poison_ijepa_s2/encoder.pt
+ijepa,poison_mae,0,75.93,70.94,124.9,479,64.6,NVIDIA L4,75.93,teammate,runs/ijepa/poison_mae_s0/encoder.pt
+ijepa,poison_mae,1,72.95,67.59,124.8,479,61.9,NVIDIA L4,72.95,teammate,runs/ijepa/poison_mae_s1/encoder.pt
+ijepa,poison_mae,2,75.44,70.43,128.8,479,61.0,NVIDIA L4,75.44,teammate,runs/ijepa/poison_mae_s2/encoder.pt
+ijepa,poison_simclr,0,76.01,70.77,124.3,479,61.4,NVIDIA L4,76.01,teammate,runs/ijepa/poison_simclr_s0/encoder.pt
+ijepa,poison_simclr,1,74.33,69.37,114.2,479,63.7,NVIDIA L4,74.33,teammate,runs/ijepa/poison_simclr_s1/encoder.pt
+ijepa,poison_simclr,2,75.12,69.16,118.6,479,62.0,NVIDIA L4,75.12,teammate,runs/ijepa/poison_simclr_s2/encoder.pt
+ijepa,random,0,75.43,70.31,132.6,479,60.9,NVIDIA L4,75.43,teammate,runs/ijepa/random_s0/encoder.pt
+ijepa,random,1,75.58,70.33,135.6,479,60.9,NVIDIA L4,75.58,teammate,runs/ijepa/random_s1/encoder.pt
+ijepa,random,2,75.26,70.34,135.4,479,61.0,NVIDIA L4,75.26,teammate,runs/ijepa/random_s2/encoder.pt
+mae,clean,0,78.26,70.82,97.4,321,61.03,L4,78.25999855995178,teammate,runs/mae/clean_s0/encoder.pt
+mae,clean,1,78.19,70.8,93.6,347,61.02,L4,78.18999886512756,teammate,runs/mae/clean_s1/encoder.pt
+mae,clean,2,78.69,70.66,94.7,350,59.42,L4,78.6899983882904,teammate,runs/mae/clean_s2/encoder.pt
+mae,poison_em,0,72.27,63.51,96.3,350,60.55,L4,72.26999998092651,teammate,runs/mae/poison_em_s0/encoder.pt
+mae,poison_ijepa,0,76.21,68.67,96.8,350,60.41,L4,76.20999813079834,teammate,runs/mae/poison_ijepa_s0/encoder.pt
+mae,poison_ijepa,1,75.74,67.9,97.2,350,60.57,L4,75.73999762535095,teammate,runs/mae/poison_ijepa_s1/encoder.pt
+mae,poison_ijepa,2,75.13,66.84,94.2,332,61.08,L4,75.12999773025513,teammate,runs/mae/poison_ijepa_s2/encoder.pt
+mae,poison_mae,0,74.78,65.99,90.8,348,61.01,L4,74.77999925613403,teammate,runs/mae/poison_mae_s0/encoder.pt
+mae,poison_mae,1,74.16,64.99,90.4,350,59.58,L4,74.1599977016449,teammate,runs/mae/poison_mae_s1/encoder.pt
+mae,poison_mae,2,75.03,65.32,89.9,350,60.78,L4,75.02999901771545,teammate,runs/mae/poison_mae_s2/encoder.pt
+mae,poison_simclr,0,75.34,67.78,91.9,350,59.63,L4,75.33999681472778,teammate,runs/mae/poison_simclr_s0/encoder.pt
+mae,poison_simclr,1,75.75,67.62,90.3,344,61.02,L4,75.74999928474426,teammate,runs/mae/poison_simclr_s1/encoder.pt
+mae,poison_simclr,2,75.52,67.92,91.8,345,61.01,L4,75.51999688148499,teammate,runs/mae/poison_simclr_s2/encoder.pt
+mae,random,0,77.57,69.4,94.1,337,61.01,L4,77.56999731063843,teammate,runs/mae/random_s0/encoder.pt
+mae,random,1,77.48,69.22,91.9,350,58.84,L4,77.48000025749207,teammate,runs/mae/random_s1/encoder.pt
+mae,random,2,77.75,69.86,93.9,350,59.29,L4,77.74999737739563,teammate,runs/mae/random_s2/encoder.pt
+simclr,clean,0,82.31,78.84,82.5,165,60.46,L4,82.30999708175659,teammate,runs/simclr/clean_s0/encoder.pt
+simclr,clean,1,82.43,79.15,83.1,165,60.37,L4,82.42999911308289,teammate,runs/simclr/clean_s1/encoder.pt
+simclr,clean,2,82.24,78.94,81.4,165,60.31,L4,82.23999738693237,teammate,runs/simclr/clean_s2/encoder.pt
+simclr,poison_em,0,83.25,80.92,83.7,165,60.68,L4,83.24999809265137,teammate,runs/simclr/poison_em_s0/encoder.pt
+simclr,poison_ijepa,0,79.11,75.53,81.8,165,60.5,L4,79.10999655723572,teammate,runs/simclr/poison_ijepa_s0/encoder.pt
+simclr,poison_ijepa,1,79.29,76.19,82.2,165,60.25,L4,79.28999662399292,teammate,runs/simclr/poison_ijepa_s1/encoder.pt
+simclr,poison_ijepa,2,79.32,76.25,82.7,165,60.2,L4,79.31999564170837,teammate,runs/simclr/poison_ijepa_s2/encoder.pt
+simclr,poison_mae,0,80.13,77.19,82.2,165,60.76,L4,80.12999892234802,teammate,runs/simclr/poison_mae_s0/encoder.pt
+simclr,poison_mae,1,80.14,76.85,80.8,165,60.75,L4,80.14000058174133,teammate,runs/simclr/poison_mae_s1/encoder.pt
+simclr,poison_mae,2,80.68,77.22,82.4,165,61.24,L4,80.68000078201294,teammate,runs/simclr/poison_mae_s2/encoder.pt
+simclr,poison_simclr,0,74.71,69.09,77.7,165,60.58,L4,74.70999956130981,teammate,runs/simclr/poison_simclr_s0/encoder.pt
+simclr,poison_simclr,1,74.8,68.38,78.5,165,60.78,L4,74.79999661445618,teammate,runs/simclr/poison_simclr_s1/encoder.pt
+simclr,poison_simclr,2,75.04,68.76,76.0,165,61.4,L4,75.04000067710876,teammate,runs/simclr/poison_simclr_s2/encoder.pt
+simclr,random,0,79.91,77.08,82.3,165,73.71,L4,79.90999817848206,teammate,runs/simclr/random_s0/encoder.pt
+simclr,random,1,79.61,76.34,82.2,165,60.08,L4,79.60999608039856,teammate,runs/simclr/random_s1/encoder.pt
+simclr,random,2,79.72,76.91,83.6,165,60.05,L4,79.71999645233154,teammate,runs/simclr/random_s2/encoder.pt
+ijepa,clean_jpeg10,0,50.41,36.88,72.1,479,63.8,NVIDIA L4,50.41,teammate,runs/ijepa/clean_jpeg10_s0/encoder.pt
+ijepa,poison_ijepa_jpeg10,0,50.36,37.54,72.2,479,64.3,NVIDIA L4,50.36,teammate,runs/ijepa/poison_ijepa_jpeg10_s0/encoder.pt
+mae,clean_jpeg10,0,57.62,48.89,82.7,350,59.6,L4,57.6200008392334,teammate,runs/mae/clean_jpeg10_s0/encoder.pt
+mae,poison_mae_jpeg10,0,57.87,49.51,81.5,349,61.06,L4,57.87000060081482,teammate,runs/mae/poison_mae_jpeg10_s0/encoder.pt
+simclr,clean_jpeg10,0,70.41,63.96,69.3,165,60.67,L4,70.4099953174591,teammate,runs/simclr/clean_jpeg10_s0/encoder.pt
+simclr,poison_simclr_jpeg10,0,70.12,64.29,71.0,165,60.69,L4,70.1200008392334,teammate,runs/simclr/poison_simclr_jpeg10_s0/encoder.pt

@@ -12,6 +12,8 @@
 
 **Columbia University, Fall 2026** | Aditya Kumar Singh, Aniket Gupta, Rakshita Gopal Danee, Purvi Dalal, Tamizhini Venkatesan Kamala
 
+**[Final report (PDF)](docs/JEPA-Shield_Team_10_Report.pdf)** · **[Presentation slides, Dec 9 (PDF)](docs/FME_Presentation_Team_10.pdf)**
+
 </div>
 
 ---
@@ -254,7 +256,7 @@ After training, the encoder is **frozen** and scored only on **clean** test imag
 | **Counting rule** (fixed in the proposal before any results) | Every diagonal cell must show a drop. An off-diagonal cell counts as transfer only if it beats random noise by at least **5 points and 2 seed standard deviations** | Stops us from cherry-picking small effects |
 | **Equal compute** | 61 minutes per run for every method | A fair comparison, no method wins by training longer |
 
-**Checks on the evaluation itself:** 3 seeds per cell with drops paired by seed; one shared `evaluate.py` scored every run; RankMe on every run; the 8/255 cap re-verified after saving as 8-bit; random noise at the same budget; the quick 30-epoch checks were compared with full-length runs (see the ablation below).
+**Checks on the evaluation itself:** 3 seeds per cell with drops paired by seed; SimCLR and MAE were scored with the shared `evaluate.py` and I-JEPA with the same protocol inside its trainer, and one run per method was re-scored with `evaluate.py` and matched to within 0.07 points; RankMe on every run; the 8/255 cap re-verified after saving as 8-bit; random noise at the same budget; the quick 30-epoch checks were compared with full-length runs (see the ablation below).
 
 ---
 
@@ -400,7 +402,10 @@ Everything ran on **one NVIDIA L4 (24 GB) per run** on Google Cloud (`g2-standar
 ```
 JEPAShield/
 ├── README.md
-├── docs/figures/                  figures used in this README
+├── docs/
+│   ├── JEPA-Shield_Team_10_Report.pdf   final report
+│   ├── FME_Presentation_Team_10.pdf     presentation slides (PDF; .pptx alongside)
+│   └── figures/                         figures used in this README
 └── code/
     ├── eval/                      shared evaluation: linear probe, kNN, RankMe, image quality, results tables
     ├── ijepa/                     I-JEPA encoder: model, masking, training

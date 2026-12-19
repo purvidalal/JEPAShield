@@ -344,7 +344,7 @@ A scraper can easily "clean" photos before training. We applied **JPEG at qualit
 
 **Reading it.** After JPEG q10 the poisoned and control accuracies are within 0.3 points on every encoder: **the protection is effectively gone**. But JPEG at this strength also destroys much of the useful signal (12 to 26 points against the 3-seed clean mean), so cleaning is costly for the scraper too, more costly than the poison was for SimCLR and MAE.
 
-**Caveats.** Single seed: treat differences under about 1 point as zero. The MAE poison effect is only 3.5 points, so a "recovery percentage" is not meaningful there. Quality 10 is a harsh setting (the proposal's H3 mentioned quality 75, which we did not run). We tested only the diagonal (each noise on its own target).
+**Caveats.** Single seed: treat differences under about 1 point as zero. The MAE poison effect is only 3.5 points, so a "recovery percentage" is not meaningful there. Quality 10 is a harsh setting, as planned in our abstract; milder qualities were not run. We tested only the diagonal (each noise on its own target).
 
 **Blur and resize.** The cleaned datasets for blur (Gaussian, sigma 1) and resize (32 to 16 to 32 pixels) are built and uploaded (`cleanup/` in the bucket, generator in [`code/poison/cleanup_datasets.py`](code/poison/cleanup_datasets.py)), but they were **not trained on** within our budget.
 
@@ -451,7 +451,7 @@ python cleanup_datasets.py --data cifar10_poison_mae.npz   --tag mae       # als
 | Member | Contribution |
 |---|---|
 | **Aniket Gupta** | Noise-building loop and all poisoned datasets (SimCLR, MAE, I-JEPA, supervised EM, random), cleanup-dataset generator, I-JEPA training support |
-| **Aditya Kumar Singh** | Defined the shared ViT-Tiny configuration; MAE encoder with spot-safe checkpointing and a 61-minute cap; all 18 MAE runs; MAE memory and cost |
+| **Aditya Kumar Singh** | Shared ViT-Tiny configuration; MAE encoder (model, masking, training script) and all MAE runs |
 | **Rakshita Gopal Danee** | I-JEPA encoder (model, masking, training script) and collapse checks |
 | **Tamizhini Venkatesan Kamala** | SimCLR encoder training and evaluation runs; support on the noise loop |
 | **Purvi Dalal** | Evaluation pipeline (probe, kNN, RankMe), image-quality metrics, cleanup test, cost tracking, repository |

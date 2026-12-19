@@ -24,12 +24,12 @@ Datasets are not stored in this repository. They are in the team bucket, which i
 
 ## Reproducing the report
 
-| Report item | Command | Needs a GPU? |
+| Report result | Command | Needs a GPU? |
 |---|---|---|
-| Tables 5.4-5.6 (MAE grid and EM baseline) | `bash run_all.sh` | Yes, about 16 L4-hours |
-| Table 5.8 (JPEG cleanup) | `bash run_cleanup.sh` | Yes, about 2 L4-hours |
-| Tables from existing runs | `mkdir -p mae_runs && gcloud storage cp -r "gs://jepashield-data/runs/mae/*" mae_runs/` then `python3 make_summary.py` | No |
-| Section 7.1 (peak memory) | `python3 measure_memory.py` | Yes, a few minutes |
+| MAE results grid, per-seed table and EM baseline | `bash run_all.sh` | Yes, about 16 L4-hours |
+| MAE JPEG cleanup pair | `bash run_cleanup.sh` | Yes, about 2 L4-hours |
+| All MAE tables from existing runs | `mkdir -p mae_runs && gcloud storage cp -r "gs://jepashield-data/runs/mae/*" mae_runs/` then `python3 make_summary.py` | No |
+| MAE peak GPU memory | `python3 measure_memory.py` | Yes, a few minutes |
 
 Single run example:
 

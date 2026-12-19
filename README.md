@@ -50,7 +50,7 @@ We built protected copies of CIFAR-10, each aimed at one of three methods (**Sim
 | 2 | **Transfer to the other methods is small and below our bar.** | Best off-diagonal margin over random noise is **+2.1** points; our rule asks for 5 |
 | 3 | **I-JEPA, which we expected to be hardest to block, is the most affected.** | Hypothesis H1 is rejected |
 | 4 | **Longer training amplifies the poison.** | Margin over random noise grows from 1.1 / 0.3 / 4.0 (short checks) to 4.9 / 2.9 / 11.9 (full runs) |
-| 5 | **JPEG compression at quality 10 erases the protection.** | Poison effect falls to about 0 on every encoder (seed 0), but JPEG q10 also costs the scraper 12 to 28 points |
+| 5 | **JPEG compression at quality 10 erases the protection.** | Poison effect falls to about 0 on every encoder (seed 0), but JPEG q10 also costs the scraper 12 to 26 points of clean accuracy |
 | 6 | **A label-based (supervised) noise does hit the masked-prediction models.** | EM noise costs MAE 6.1 and I-JEPA 9.1 points (1 seed, provisional) |
 
 ---
@@ -340,13 +340,13 @@ A scraper can easily "clean" photos before training. We applied **JPEG at qualit
 | **MAE** | 78.3 | 74.8 | 57.6 | 57.9 | 3.5 | -0.3 | -20.7 |
 | **I-JEPA** | 78.1 | 64.0 | 50.4 | 50.4 | 14.1 | 0.0 | -27.7 |
 
-(all numbers are linear-probe accuracy in %; "poison effect" = clean minus poisoned, before and after JPEG, each against its own control)
+(all numbers are linear-probe accuracy in %, seed 0; "poison effect" = clean minus poisoned, before and after JPEG, each against its own control. This table uses the seed-0 clean run, so the cost of JPEG reads slightly higher than in the report, which compares against the 3-seed clean mean: 11.9, 20.8 and 26.3 points for SimCLR, MAE and I-JEPA.)
 
-**Reading it.** After JPEG q10 the poisoned and control accuracies are within 0.3 points on every encoder: **the protection is effectively gone**. But JPEG at this strength also destroys much of the useful signal (-12 to -28 points), so cleaning is costly for the scraper too, more costly than the poison was for SimCLR and MAE.
+**Reading it.** After JPEG q10 the poisoned and control accuracies are within 0.3 points on every encoder: **the protection is effectively gone**. But JPEG at this strength also destroys much of the useful signal (12 to 26 points against the 3-seed clean mean), so cleaning is costly for the scraper too, more costly than the poison was for SimCLR and MAE.
 
 **Caveats.** Single seed: treat differences under about 1 point as zero. The MAE poison effect is only 3.5 points, so a "recovery percentage" is not meaningful there. Quality 10 is a harsh setting (the proposal's H3 mentioned quality 75, which we did not run). We tested only the diagonal (each noise on its own target).
 
-**Blur and resize.** The cleaned datasets for blur (Gaussian, sigma 1) and resize (32 to 16 to 32 pixels) are built and uploaded (`cleanup/` in the bucket, generator in [`code/poison/cleanup_datasets.py`](code/poison/cleanup_datasets.py)), but training runs on them are **not done yet**. Results will be added here.
+**Blur and resize.** The cleaned datasets for blur (Gaussian, sigma 1) and resize (32 to 16 to 32 pixels) are built and uploaded (`cleanup/` in the bucket, generator in [`code/poison/cleanup_datasets.py`](code/poison/cleanup_datasets.py)), but they were **not trained on** within our budget.
 
 ---
 
@@ -354,18 +354,18 @@ A scraper can easily "clean" photos before training. We applied **JPEG at qualit
 
 Everything ran on **one NVIDIA L4 (24 GB) per run** on Google Cloud (`g2-standard-4`, $0.71 per hour on demand), with data and code shared through a Cloud Storage bucket. Budget cap: $150.
 
-| Work | Runs | GPU-hours | Peak GPU memory | Predicted cost (hours x $0.71) | Actual billed (team-reported) |
+| Work | Runs | GPU-hours | Peak GPU memory (PyTorch reserved) | Predicted cost (hours x $0.71) | Actual billed (team-reported) |
 |---|---|---|---|---|---|
-| SimCLR training | 16 | 16.37 | 6.49 GiB | $11.62 | $30.57 |
-| MAE training | 16 | 16.10 | 1.9 GiB | $11.43 | $14.12 |
-| I-JEPA training | 16 | 16.41 | 2.5 GiB | $11.65 | $12.00 |
+| SimCLR training | 18 | 18.40 | 6.49 GiB | $13.06 | $30.57 |
+| MAE training | 18 | 18.11 | 1.9 GiB | $12.86 | $18.12 |
+| I-JEPA training | 18 | 18.54 | 2.5 GiB | $13.17 | $16.36 |
 | Noise generation (4 datasets) | 4 | 2.62 | 7.7 GiB (SimCLR step, the largest) | $1.86 | $25.00 |
-| **Total** | **52** | **51.50** | | **$36.56** | **$81.69** |
+| **Total** | **58** | **57.7** | | **$40.94** | **about $91** |
 
 - **Predicted** counts only the logged training and noise-generation time. **Actual** comes from the cloud bill and is higher because it also includes VM time spent on setup, debugging and idle hours (and, for noise generation, development and repeated attempts).
-- Planned 66 training runs (45 grid + baseline/cleanup); 48 grid and baseline runs plus 6 JPEG cleanup runs completed.
-- **Spot VMs** would have cost about 40% of on-demand ($14.93 for the logged time).
-- **Peak memory** was measured with `nvidia-smi` on one L4; the supervised EM noise step was not measured.
+- Training runs per method: 15 grid runs, 1 supervised EM run and 2 JPEG cleanup runs, so 54 training runs in total. The total actual bill is the team total reported in the paper; the rows are each member's own bill.
+- **Spot VMs:** most training ran on spot instances (about $0.29 per hour). The predicted column uses the proposal's on-demand rate, so the logged training itself cost well under the predicted figure.
+- **Peak memory** is PyTorch's peak reserved memory, measured with short runs at the exact training settings on one L4 (the report also lists `nvidia-smi` readings, which add CUDA's own overhead). The supervised EM noise step was not measured.
 - **Cost to protect one million images:** generating the noise costs about **$6 to $21** depending on the method (see section 5).
 - Practical notes: L4 stockouts in several regions and a one-GPU quota per project were the biggest schedule risk; multi-zone retries, snapshots and 10-minute checkpointing helped.
 
@@ -389,7 +389,7 @@ Everything ran on **one NVIDIA L4 (24 GB) per run** on Google Cloud (`g2-standar
 - No real deepfake pipeline was tested.
 - The supervised baseline and the cleanup test use a single seed; off-diagonal effects are small and need more seeds.
 - Epoch counts differ across methods by design (equal time), which confounds the I-JEPA comparison.
-- Cleanup tested only JPEG q10 on the diagonal so far.
+- Cleanup tested only JPEG q10 on the diagonal.
 
 **With 10x the budget:** more seeds so every off-diagonal cell gets real error bars; the full cleanup grid (JPEG at several qualities, blur, resize); partial poisoning; larger models and real photos or faces; and a single noise optimized against all three methods at once.
 
@@ -451,7 +451,7 @@ python cleanup_datasets.py --data cifar10_poison_mae.npz   --tag mae       # als
 | Member | Contribution |
 |---|---|
 | **Aniket Gupta** | Noise-building loop and all poisoned datasets (SimCLR, MAE, I-JEPA, supervised EM, random), cleanup-dataset generator, I-JEPA training support |
-| **Aditya Kumar Singh** | MAE encoder training and evaluation runs |
+| **Aditya Kumar Singh** | Defined the shared ViT-Tiny configuration; MAE encoder with spot-safe checkpointing and a 61-minute cap; all 18 MAE runs; MAE memory and cost |
 | **Rakshita Gopal Danee** | I-JEPA encoder (model, masking, training script) and collapse checks |
 | **Tamizhini Venkatesan Kamala** | SimCLR encoder training and evaluation runs; support on the noise loop |
 | **Purvi Dalal** | Evaluation pipeline (probe, kNN, RankMe), image-quality metrics, cleanup test, cost tracking, repository |

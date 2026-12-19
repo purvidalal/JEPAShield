@@ -65,13 +65,20 @@ We built protected copies of CIFAR-10, each aimed at one of three methods (**Sim
 
 ```mermaid
 flowchart LR
-    P["Photo owner<br/>adds protective noise<br/>before posting"] --> W["Photo on the internet"]
-    W --> S["Scraper downloads photos"]
-    S --> Q{"Which training method<br/>does the scraper use?"}
-    Q -->|"the one the noise<br/>was built for"| A["Model learns much less<br/>(protection works)"]
-    Q -->|"a different one"| B["Model learns almost<br/>as much as normal<br/>(protection mostly fails)"]
-    S --> C["Scraper cleans photos first<br/>(JPEG, blur, resize)"]
-    C --> D["Noise largely removed<br/>(our JPEG test)"]
+    P["<b>Photo owner</b><br/>adds protective noise<br/>before posting"]:::own --> W["<b>Photo on the internet</b>"]:::net
+    W --> S["<b>Scraper</b><br/>downloads photos"]:::scr
+    S --> Q{"Which training method<br/>does the scraper use?"}:::dec
+    Q -->|"the one the noise<br/>was built for"| A["Model learns much less<br/><b>protection works</b>"]:::good
+    Q -->|"a different one"| B["Model learns almost as<br/>much as normal<br/><b>protection mostly fails</b>"]:::bad
+    S --> C["Scraper cleans photos first<br/>(JPEG, blur, resize)"]:::warn
+    C --> D["Noise largely removed<br/><b>our JPEG test</b>"]:::bad
+    classDef own fill:#D8F3DC,stroke:#2D6A4F,stroke-width:2px,color:#1B4332
+    classDef net fill:#E9ECEF,stroke:#6C757D,stroke-width:2px,color:#212529
+    classDef scr fill:#DDEBFF,stroke:#2B7DE1,stroke-width:2px,color:#0B2E59
+    classDef dec fill:#FFF3BF,stroke:#E0A800,stroke-width:2px,color:#5C4400
+    classDef good fill:#B7E4C7,stroke:#2D6A4F,stroke-width:2px,color:#1B4332
+    classDef bad fill:#FFD6D6,stroke:#D64545,stroke-width:2px,color:#6B1010
+    classDef warn fill:#FFE5CC,stroke:#E8710A,stroke-width:2px,color:#6B3200
 ```
 
 **What this study does and does not show.** It speaks to *representation learning* (the general features a model learns from images). It does **not** test any real deepfake system, such as a face-swap or diffusion pipeline. We used small 32 x 32 CIFAR-10 images and a small model. Treat the results as evidence about how fragile a one-method protection is, not as a verdict on any specific tool.
@@ -84,12 +91,19 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["CIFAR-10<br/>50,000 train images<br/>10,000 clean test images"] --> B["Noise builder<br/>min-min loop<br/>cap 8/255"]
-    B --> C["5 training sets<br/>clean | random<br/>SimCLR noise | MAE noise | I-JEPA noise<br/>+ supervised EM baseline"]
-    C --> D["Train encoders<br/>SimCLR, MAE, I-JEPA<br/>ViT-Tiny, 3 seeds<br/>61 min per run on one L4"]
-    D --> E["Freeze the encoder"]
-    E --> F["Score on CLEAN test images<br/>linear probe | kNN | RankMe"]
-    F --> G["Compare<br/>drop vs clean, transfer T,<br/>counting rule"]
+    A["<b>CIFAR-10</b><br/>50,000 train images<br/>10,000 clean test images"]:::data --> B["<b>Noise builder</b><br/>min-min loop<br/>cap 8/255"]:::noise
+    B --> C["<b>5 training sets</b><br/>clean | random<br/>SimCLR noise | MAE noise | I-JEPA noise<br/>+ supervised EM baseline"]:::sets
+    C --> D["<b>Train encoders</b><br/>SimCLR, MAE, I-JEPA<br/>ViT-Tiny, 3 seeds<br/>61 min per run on one L4"]:::train
+    D --> E["<b>Freeze</b><br/>the encoder"]:::freeze
+    E --> F["<b>Score on CLEAN test images</b><br/>linear probe | kNN | RankMe"]:::eval
+    F --> G["<b>Compare</b><br/>drop vs clean, transfer T,<br/>counting rule"]:::result
+    classDef data fill:#DDEBFF,stroke:#2B7DE1,stroke-width:2px,color:#0B2E59
+    classDef noise fill:#FFE5CC,stroke:#E8710A,stroke-width:2px,color:#6B3200
+    classDef sets fill:#FFF3BF,stroke:#E0A800,stroke-width:2px,color:#5C4400
+    classDef train fill:#D8F3DC,stroke:#2D6A4F,stroke-width:2px,color:#1B4332
+    classDef freeze fill:#E9ECEF,stroke:#6C757D,stroke-width:2px,color:#212529
+    classDef eval fill:#E5DBFF,stroke:#7048E8,stroke-width:2px,color:#2B1470
+    classDef result fill:#FFD6E7,stroke:#C2255C,stroke-width:2px,color:#5F0F2E
 ```
 
 Who built which stage:
@@ -108,25 +122,33 @@ All three use the **same network**, a small Vision Transformer (**ViT-Tiny**, ab
 
 ```mermaid
 flowchart LR
-    subgraph IN["What goes in (changes)"]
-        S1["Two edited copies<br/>crop, color, flip"]
-        M1["Hide 75% of patches,<br/>show the rest"]
-        J1["Show some patches,<br/>hide a few blocks"]
+    subgraph L1["SimCLR (contrastive)"]
+        direction LR
+        S1["Two edited copies<br/>crop, color, flip"]:::sin --> V1["ViT-Tiny<br/>(same engine)"]:::eng --> S2["<b>Task:</b> match<br/>the two copies"]:::sim
     end
-    subgraph ENG["Same engine every run"]
-        V1["ViT-Tiny"]
-        V2["ViT-Tiny"]
-        V3["ViT-Tiny"]
+    subgraph L2["MAE (masked pixels)"]
+        direction LR
+        M1["Hide 75% of patches,<br/>show the rest"]:::min --> V2["ViT-Tiny<br/>(same engine)"]:::eng --> M2["<b>Task:</b> rebuild<br/>the hidden pixels"]:::mae
     end
-    subgraph TASK["Task it must solve (changes)"]
-        S2["SimCLR<br/>match the two copies"]
-        M2["MAE<br/>rebuild the hidden pixels"]
-        J2["I-JEPA<br/>predict hidden features<br/>(slow EMA copy gives targets)"]
+    subgraph L3["I-JEPA (masked features)"]
+        direction LR
+        J1["Show some patches,<br/>hide a few blocks"]:::jin --> V3["ViT-Tiny<br/>(same engine)"]:::eng --> J2["<b>Task:</b> predict hidden features<br/>(slow EMA copy gives targets)"]:::jep
     end
-    S1 --> V1 --> S2
-    M1 --> V2 --> M2
-    J1 --> V3 --> J2
-    V1 & V2 & V3 --> K["After training: keep only ViT-Tiny,<br/>freeze it, linear probe on clean images"]
+    S2 --> K
+    M2 --> K
+    J2 --> K
+    K["<b>After training</b><br/>keep only ViT-Tiny, freeze it,<br/>linear probe on clean images"]:::fin
+    classDef eng fill:#CDEFEF,stroke:#0E7C86,stroke-width:3px,color:#06393D
+    classDef sin fill:#DDEBFF,stroke:#2B7DE1,stroke-width:2px,color:#0B2E59
+    classDef sim fill:#BBD7FF,stroke:#2B7DE1,stroke-width:2px,color:#0B2E59
+    classDef min fill:#FFE5CC,stroke:#E8710A,stroke-width:2px,color:#6B3200
+    classDef mae fill:#FFCF9E,stroke:#E8710A,stroke-width:2px,color:#6B3200
+    classDef jin fill:#E5DBFF,stroke:#7048E8,stroke-width:2px,color:#2B1470
+    classDef jep fill:#CDB8FF,stroke:#7048E8,stroke-width:2px,color:#2B1470
+    classDef fin fill:#D8F3DC,stroke:#2D6A4F,stroke-width:3px,color:#1B4332
+    style L1 fill:#F1F7FF,stroke:#2B7DE1,color:#0B2E59
+    style L2 fill:#FFF6EC,stroke:#E8710A,color:#6B3200
+    style L3 fill:#F5F0FF,stroke:#7048E8,color:#2B1470
 ```
 
 | Method | Family | One-line explanation | Why we include it |
@@ -145,12 +167,17 @@ We use **error-minimizing noise** (Huang et al., 2021), adapted so it needs no l
 
 ```mermaid
 flowchart TD
-    A["Clean images x"] --> B["Add noise: x + delta"]
-    B --> C["Model step<br/>train the surrogate model on x + delta"]
-    C --> D["Noise step: 2 to 3 PGD steps<br/>change delta to LOWER the method's own loss"]
-    D --> E["Clip delta to at most 8/255<br/>keep pixels valid"]
+    A["<b>Clean images x</b>"]:::data --> B["Add noise: x + delta"]:::noise
+    B --> C["<b>Model step</b><br/>train the surrogate model on x + delta"]:::train
+    C --> D["<b>Noise step</b>: 2 to 3 PGD steps<br/>change delta to LOWER the method's own loss"]:::noise
+    D --> E["Clip delta to at most 8/255<br/>keep pixels valid"]:::clip
     E --> B
-    E -->|"after 60 epochs"| F["Round to 8-bit, re-check the cap,<br/>save .npz"]
+    E -->|"after 60 epochs"| F["Round to 8-bit, re-check the cap,<br/>save .npz"]:::done
+    classDef data fill:#DDEBFF,stroke:#2B7DE1,stroke-width:2px,color:#0B2E59
+    classDef noise fill:#FFE5CC,stroke:#E8710A,stroke-width:2px,color:#6B3200
+    classDef train fill:#D8F3DC,stroke:#2D6A4F,stroke-width:2px,color:#1B4332
+    classDef clip fill:#FFF3BF,stroke:#E0A800,stroke-width:2px,color:#5C4400
+    classDef done fill:#E5DBFF,stroke:#7048E8,stroke-width:2px,color:#2B1470
 ```
 
 | | SimCLR noise | MAE noise | I-JEPA noise | Supervised EM (baseline) |
@@ -373,22 +400,29 @@ Everything ran on **one NVIDIA L4 (24 GB) per run** on Google Cloud (`g2-standar
 ```
 JEPAShield/
 ├── README.md
-├── docs/figures/                 figures used in this README
+├── docs/figures/                  figures used in this README
 └── code/
-    ├── poison/                   noise generation, cleanup datasets (Aniket)
-    │   ├── poison_common.py          shared helpers: data I/O, quality check, probe, kNN, noise init
-    │   ├── poison_simclr.py          SimCLR-targeted poison
-    │   ├── poison_mae.py             MAE-targeted poison
-    │   ├── poison_ijepa.py           I-JEPA-targeted poison (imports ijepa.py)
-    │   ├── poison_em.py              supervised error-minimizing baseline
-    │   ├── poison_baselines.py       inspect an npz, random-noise baseline
-    │   ├── poison_validate.py        quick victim training and probe on a dataset
-    │   ├── poison_sweep.py           dev tool: sweep block size and momentum
-    │   ├── cleanup_datasets.py       JPEG / blur / resize copies for the cleanup test
-    │   ├── prep_data.py              numpy-only data helpers
-    │   ├── ijepa.py                  copy of the team's I-JEPA model and training script
-    │   └── legacy/poison_tools.py    first single-file version
-    └── ...                       encoder training and evaluation code from the other teammates
+    ├── eval/                      shared evaluation: linear probe, kNN, RankMe, image quality, results tables
+    ├── ijepa/                     I-JEPA encoder: model, masking, training
+    ├── mae/                       MAE encoder: training and evaluation (see its README)
+    ├── poison/                    noise generation and cleanup-test datasets
+    │   ├── poison_common.py           shared helpers: data I/O, quality check, probe, kNN, noise init
+    │   ├── poison_simclr.py           SimCLR-targeted poison
+    │   ├── poison_mae.py              MAE-targeted poison
+    │   ├── poison_ijepa.py            I-JEPA-targeted poison (imports ijepa.py)
+    │   ├── poison_em.py               supervised error-minimizing baseline
+    │   ├── poison_baselines.py        inspect an npz, random-noise baseline
+    │   ├── poison_validate.py         quick victim training and probe on a dataset
+    │   ├── poison_sweep.py            dev tool: sweep block size and momentum
+    │   ├── cleanup_datasets.py        JPEG / blur / resize copies for the cleanup test
+    │   ├── prep_data.py               numpy-only data helpers
+    │   ├── ijepa.py                   I-JEPA model and training script used by the poison builder
+    │   └── legacy/poison_tools.py     first single-file version of the noise builder
+    └── simclr/                    SimCLR encoder: training, evaluation, GCP launch scripts
+        ├── jshield/                   shared package: models.py, data.py, augment.py, evaluate.py
+        ├── scripts/                   train_simclr.py, simclr_poison.py, prepare_data.py,
+        │                              collect_results.py, smoke_test.sh
+        └── gcp/                       create_vm.sh, setup_vm.sh, run_grid.sh, run_clean.sh, timed_run.sh, ...
 ```
 
 **Reproduce the datasets** (one GPU, from `code/poison/`; add `--max-images 5000 --epochs 2` to any generator for a quick smoke test that saves nothing):
